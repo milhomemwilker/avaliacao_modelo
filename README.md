@@ -6,11 +6,11 @@
 
 ## 1. Objetivo da atividade
 
-Nesta atividade, avaliamos um modelo de Machine Learning desenvolvido para prever o cancelamento de clientes (Churn) de uma operadora de telecomunicações.
+Nesta atividade, avaliei um modelo de Machine Learning desenvolvido para prever o cancelamento de clientes (Churn) de uma operadora de telecomunicações.
 
-O objetivo foi verificar o desempenho do modelo, identificar seus principais erros e analisar possíveis melhorias antes de utilizá-lo novamente.
+Meu objetivo foi verificar o desempenho do modelo, identificar seus principais erros e analisar possíveis melhorias antes de utilizá-lo novamente.
 
-Utilizamos Python, Scikit-learn, Pandas, Matplotlib e Seaborn.
+Utilizei Python, Scikit-learn, Pandas, Matplotlib e Seaborn.
 
 ## 2. Base de dados e modelo utilizado
 
@@ -19,7 +19,7 @@ A base possui 3.000 clientes, com informações sobre tempo de contrato, valor m
 - Treinamento (80%): 2.400 clientes.
 - Teste (20%): 600 clientes.
 
-O modelo Random Forest já havia sido treinado. Nesta atividade, avaliamos seu desempenho sem modificar o modelo salvo.
+O modelo Random Forest já havia sido treinado. Nesta atividade, avaliei seu desempenho sem modificar o modelo salvo.
 
 ## 3. Avaliação do modelo
 
@@ -41,11 +41,11 @@ Mesmo com acurácia de 77,83%, o modelo identificou apenas 61,90% dos cancelamen
 
 ## 4. Validação cruzada
 
-Realizamos a validação cruzada estratificada em cinco rodadas,
+Realizei a validação cruzada estratificada em cinco rodadas,
 utilizando `StratifiedKFold` e `cross_val_score`, com ROC AUC
 como métrica de avaliação.
 
-Utilizamos somente os 2.400 registros de treinamento,
+Utilizei somente os 2.400 registros de treinamento,
 preservando os 600 registros destinados ao teste final.
 Em cada rodada, 1.920 registros foram utilizados para
 treinamento e 480 para validação.
@@ -60,7 +60,7 @@ treinamento e 480 para validação.
 | **Média** | **0,8299** |
 | **Desvio padrão** | **0,0166** |
 
-Os resultados foram próximos entre as rodadas, indicando
+Observei que os resultados foram próximos entre as rodadas, indicando
 boa estabilidade do modelo nos dados avaliados.
 
 A validação cruzada realizou treinamentos temporários,
@@ -77,11 +77,11 @@ sem modificar o modelo original salvo no arquivo PKL.
 
 ![Matriz de confusão](matriz_auditoria.png)
 
-O principal problema foram os 80 falsos negativos: clientes que cancelaram, mas não foram identificados. Isso representa oportunidades perdidas de tentar reter esses clientes.
+Identifiquei como principal problema os 80 falsos negativos: clientes que cancelaram, mas não foram identificados. Isso representa oportunidades perdidas de tentar reter esses clientes.
 
 ## 6. Ajuste do Threshold
 
-O threshold é o limite de probabilidade utilizado para classificar um cliente como possível cancelamento. Testamos a redução de 50% para 35%.
+O threshold é o limite de probabilidade utilizado para classificar um cliente como possível cancelamento. Testei a redução de 50% para 35%.
 
 | Indicador | 50% | 35% |
 |---|---:|---:|
@@ -94,11 +94,11 @@ O threshold é o limite de probabilidade utilizado para classificar um cliente c
 
 ![Comparação dos thresholds](resultados/comparacao_threshold.png)
 
-Com o limite de 35%, identificamos 34 cancelamentos adicionais e reduzimos os falsos negativos em 42,50%. Em contrapartida, tivemos 29 falsos positivos adicionais.
+Com o limite de 35%, identifiquei 34 cancelamentos adicionais e reduzi os falsos negativos em 42,50%. Em contrapartida, tive 29 falsos positivos adicionais.
 
 ## 7. Conclusão
 
-Aprendemos que um modelo não deve ser avaliado apenas pela quantidade de acertos, mas também pelos tipos de erros que comete.
+Aprendi que um modelo não deve ser avaliado apenas pela quantidade de acertos, mas também pelos tipos de erros que comete.
 
 A validação cruzada apresentou média ROC AUC de 0,8299
 e desvio padrão de 0,0166, indicando boa estabilidade
@@ -108,7 +108,7 @@ Minha recomendação é manter o Random Forest com o threshold
 ajustado para 35%, como candidato a novos testes, sem
 realizar um novo treinamento neste momento.
 
-Antes de utilizá-lo em produção, é importante validar
+Antes de utilizá-lo em produção, recomendo validar
 o ajuste com dados independentes e avaliar os custos
 das ações de retenção.
 
