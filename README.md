@@ -8,6 +8,49 @@ Em 600 casos de teste, reduzir o limite de decisão de 50% para 35% identificou 
 
 ![Comparação dos limites de decisão](resultados/comparacao_threshold.png)
 
+## Guia didático — entendendo o projeto
+
+### O que significa Churn?
+
+**Churn** é o cancelamento de um serviço por um cliente. Imagine uma operadora de telecomunicações: clientes com muitas reclamações, vários chamados de suporte e baixa satisfação podem apresentar risco maior de cancelamento. O propósito do modelo é **estimar esse risco**, ajudando a equipe a priorizar análises e ações de retenção — sem substituir decisões humanas.
+
+O problema é de **classificação supervisionada**: o algoritmo aprende com exemplos históricos em que o resultado já é conhecido. A coluna `cancelou` é o alvo (`0` = permaneceu; `1` = cancelou); as outras cinco colunas são as características usadas na previsão.
+
+### Como a solução funciona?
+
+```mermaid
+flowchart TD
+    A[Base de clientes: churn_data.csv] --> B[Separação entre entradas e alvo]
+    B --> C[Divisão estratificada: 80% treino / 20% teste]
+    C --> D[Pipeline: StandardScaler + Random Forest]
+    D --> E[Modelo já treinado: modelo_churn_v1.pkl]
+    E --> F[Auditoria: auditoria_churn.py]
+    F --> G[Métricas, matrizes e curva ROC]
+    F --> H[Comparação de thresholds: 50% e 35%]
+```
+
+**Importante:** este repositório disponibiliza o **modelo previamente treinado e a auditoria**. O script de treinamento e a interface Streamlit foram trabalhados em outra etapa do projeto e **não estão incluídos aqui**. A auditoria não treina nem modifica o arquivo `.pkl`.
+
+### Por que não basta medir a acurácia?
+
+Dos **600 clientes de teste**, **390 permaneceram** e **210 cancelaram**. Prever que ninguém cancelará já produziria **65% de acurácia**, mas deixaria de identificar todos os cancelamentos. O modelo original acertou **77,83%** dos casos; mesmo assim, deixou passar **80 dos 210 cancelamentos**. Por isso, avaliamos também **precision**, **recall**, **F1-score**, **ROC AUC** e a **matriz de confusão**.
+
+### O que mudou com o limite de 35%?
+
+O **threshold** é a probabilidade mínima a partir da qual o cliente é classificado como potencial cancelamento. Ao reduzir de **50% para 35%**, o mesmo modelo passou a identificar **164 cancelamentos**, em vez de **130**: foram **34 identificações adicionais**. Em compensação, os falsos positivos passaram de **53 para 82**. Esse equilíbrio entre oportunidades de retenção e contatos desnecessários precisa ser avaliado pelo negócio.
+
+### Como reproduzir a auditoria
+
+1. Instale uma versão do Python compatível com as dependências e com o modelo serializado (consulte a seção de ambiente abaixo).
+2. Clone o repositório, crie e ative um ambiente virtual `.venv`.
+3. Instale as dependências com `python -m pip install -r requirements.txt`.
+4. Execute `python auditoria_churn.py`.
+5. Confira os relatórios no terminal e os gráficos na pasta `resultados/`.
+
+> **Uso educacional:** os resultados descrevem esta amostra e não comprovam eficácia em clientes reais. Antes de qualquer uso operacional, avalie dados independentes, custos das intervenções, qualidade dos dados e possíveis vieses.
+
+---
+
 ## 1. Contexto e objetivo
 
 Uma operadora de telecomunicações está perdendo clientes e suspendeu o uso de seu modelo de previsão de cancelamento (churn). A atividade consiste em investigar o desempenho do modelo existente, identificar limitações e elaborar um parecer técnico que ajude a liderança a decidir sobre seu uso.
@@ -91,7 +134,7 @@ python -c "import sklearn, pandas, joblib, matplotlib, seaborn; print('Todas as 
 python -m pip check
 ```
 
-No Windows, os imports foram bem-sucedidos e o `pip check` retornou `No broken requirements found.`. Para registrar as versões do ambiente atual, execute `python -m pip freeze > requirements.txt` (arquivo opcional, não incluído nesta entrega).
+No Windows, os imports foram bem-sucedidos e o `pip check` retornou `No broken requirements found.`. Para registrar as versões do ambiente atual sem sobrescrever o arquivo versionado, execute `python -m pip freeze > requirements-local.txt` (arquivo opcional, não incluído nesta entrega).
 
 ## 4. Base de dados e modelo original
 
