@@ -30,11 +30,11 @@ flowchart TD
     F --> I[Validação cruzada estratificada: 5 rodadas]
 ```
 
-**Importante:** este repositório disponibiliza o **modelo previamente treinado e a auditoria**. O script de treinamento e a interface Streamlit foram trabalhados em outra etapa do projeto e **não estão incluídos aqui**. A auditoria treina cópias temporárias do pipeline durante a validação cruzada, sem modificar o arquivo `.pkl`.
+**Importante:** este repositório disponibiliza o **modelo previamente treinado e a auditoria**. Trabalhei com o script de treinamento e a interface Streamlit em outra etapa do projeto e **não estão incluídos aqui**. A auditoria treina cópias temporárias do pipeline durante a validação cruzada, sem modificar o arquivo `.pkl`.
 
 ### Por que não basta medir a acurácia?
 
-Dos **600 clientes de teste**, **390 permaneceram** e **210 cancelaram**. Prever que ninguém cancelará já produziria **65% de acurácia**, mas deixaria de identificar todos os cancelamentos. O modelo original acertou **77,83%** dos casos; mesmo assim, deixou passar **80 dos 210 cancelamentos**. Por isso, avaliamos também **precision**, **recall**, **F1-score**, **ROC AUC** e a **matriz de confusão**.
+Dos **600 clientes de teste**, **390 permaneceram** e **210 cancelaram**. Prever que ninguém cancelará já produziria **65% de acurácia**, mas deixaria de identificar todos os cancelamentos. O modelo original acertou **77,83%** dos casos; mesmo assim, deixou passar **80 dos 210 cancelamentos**. Por isso, avaliei também **precision**, **recall**, **F1-score**, **ROC AUC** e a **matriz de confusão**.
 
 ### O que mudou com o limite de 35%?
 
@@ -56,7 +56,7 @@ O **threshold** é a probabilidade mínima a partir da qual o cliente é classif
 
 Uma operadora de telecomunicações está perdendo clientes e suspendeu o uso de seu modelo de previsão de cancelamento (churn). A atividade consiste em investigar o desempenho do modelo existente, identificar limitações e elaborar um parecer técnico que ajude a liderança a decidir sobre seu uso.
 
-O objetivo não é treinar novamente o modelo, mas auditar suas previsões, analisar métricas além da acurácia, visualizar os erros e comparar os limites de decisão de 50% e 35%.
+Meu objetivo não é treinar novamente o modelo, mas auditar suas previsões, analisar métricas além da acurácia, visualizar os erros e comparar os limites de decisão de 50% e 35%.
 
 ## 2. Estrutura do projeto
 
@@ -81,7 +81,7 @@ Os gráficos são gerados automaticamente pelo script. O ambiente `.venv` deve s
 
 ## 3. Ambiente e dependências
 
-O projeto foi iniciado no Windows 11, utilizando VS Code e PowerShell, e posteriormente executado no Ubuntu com Bash. Foi adotado Python 3.12 (3.12.0 confirmado no Windows), embora também houvesse Python 3.15 instalado inicialmente.
+Iniciei o projeto no Windows 11, utilizando VS Code e PowerShell, e posteriormente o executei no Ubuntu com Bash. Adotei Python 3.12 (3.12.0 confirmado no Windows), embora também houvesse Python 3.15 instalado inicialmente.
 
 | Biblioteca | Versão registrada no ambiente Windows | Finalidade |
 |---|---|---|
@@ -110,7 +110,7 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-A política de execução foi alterada somente para o processo atual, evitando uma mudança permanente. Caso não seja permitido ativar scripts, utilize diretamente `.\.venv\Scripts\python.exe`.
+Alterei a política de execução somente para o processo atual, evitando uma mudança permanente. Caso não seja permitido ativar scripts, utilize diretamente `.\.venv\Scripts\python.exe`.
 
 ### 3.2. Configuração no Ubuntu
 
@@ -152,7 +152,7 @@ A base possui 3.000 registros e cinco características de entrada:
 | chamados_suporte | Quantidade de chamados de suporte |
 | cancelou | Variável-alvo: 0 = permaneceu; 1 = cancelou |
 
-O arquivo `modelo_churn_v1.pkl` contém um `Pipeline` com `StandardScaler` e `RandomForestClassifier`. A inspeção confirmou as classes `[0, 1]`, cinco características e suporte a `predict_proba`.
+O arquivo `modelo_churn_v1.pkl` contém um `Pipeline` com `StandardScaler` e `RandomForestClassifier`. Durante a inspeção, confirmei as classes `[0, 1]`, cinco características e suporte a `predict_proba`.
 
 ```python
 Pipeline([
@@ -164,11 +164,11 @@ Pipeline([
 ])
 ```
 
-O script original `model-creator1.py` foi consultado para recuperar os parâmetros de treinamento. A auditoria carrega o modelo original para avaliar o teste. Na validação cruzada, o Scikit-learn treina cópias temporárias do pipeline, sem sobrescrever o PKL. Carregue arquivos PKL somente de fontes confiáveis, pois a desserialização pode executar código.
+Consultei o script original `model-creator1.py` para recuperar os parâmetros de treinamento. A auditoria carrega o modelo original para avaliar o teste. Na validação cruzada, o Scikit-learn treina cópias temporárias do pipeline, sem sobrescrever o PKL. Carregue arquivos PKL somente de fontes confiáveis, pois a desserialização pode executar código.
 
 ## 5. Integridade e reprodução da divisão dos dados
 
-Foi comparado o SHA-256 do CSV original e da cópia utilizada na auditoria, com hashes idênticos:
+Comparei o SHA-256 do CSV original e da cópia utilizada na auditoria, com hashes idênticos:
 
 ```text
 FF263716227E97F65CAB8FB6357A4CA5C96B4A5F9047F378FA655887815890B3
@@ -187,7 +187,7 @@ Get-FileHash -Algorithm SHA256 -Path @(
 sha256sum churn_data.csv
 ```
 
-A divisão original foi reproduzida:
+Reproduzi a divisão original:
 
 ```python
 X = df.drop('cancelou', axis=1)
@@ -205,7 +205,7 @@ X_train, X_test, y_train, y_test = train_test_split(
 | Classe 0 no teste | 390 (65%) |
 | Classe 1 no teste | 210 (35%) |
 
-A verificação anterior registrou 2.400 amostras no padronizador, médias e variâncias compatíveis e zero registros em comum na checagem de treino e teste. Essas evidências apoiam a reprodução da divisão, mas não constituem prova absoluta de ausência de vazamento de dados ou duplicidades de conteúdo. Essas verificações foram realizadas separadamente e não integram todas elas o script final.
+A verificação anterior registrou 2.400 amostras no padronizador, médias e variâncias compatíveis e zero registros em comum na checagem de treino e teste. Essas evidências apoiam a reprodução da divisão, mas não constituem prova absoluta de ausência de vazamento de dados ou duplicidades de conteúdo. Realizei essas verificações separadamente, e nem todas integram o script final.
 
 ## 6. Etapas do código de auditoria
 
@@ -233,7 +233,7 @@ A verificação anterior registrou 2.400 amostras no padronizador, médias e var
 
 ## 7. Avaliação original — além da acurácia
 
-Foram utilizados `classification_report`, `accuracy_score`, `precision_score`, `recall_score`, `f1_score` e `roc_auc_score`. A classe positiva é o cancelamento (1).
+Utilizei `classification_report`, `accuracy_score`, `precision_score`, `recall_score`, `f1_score` e `roc_auc_score`. A classe positiva é o cancelamento (1).
 
 ```python
 y_pred = modelo.predict(X_test)
@@ -261,7 +261,7 @@ Acurácia: **77,83%**. Baseline da classe majoritária: **65%**. ROC AUC: **0,85
 
 ### 7.1. Validação cruzada estratificada
 
-Executada em 17/12/2026 para avaliar a consistência do pipeline em diferentes divisões dos dados de treinamento.
+Executei a validação cruzada em 17/12/2026 para avaliar a consistência do pipeline em diferentes divisões dos dados de treinamento.
 
 #### Configuração
 
@@ -297,7 +297,7 @@ A baixa dispersão sugere consistência nos dados avaliados. O ROC AUC no teste 
 
 #### Integridade e execução
 
-Os hashes SHA-256 do CSV e do PKL foram conferidos antes e depois da auditoria, sem alterações. A sintaxe Python foi validada com py_compile. A execução com MPLBACKEND=Agg gerou os gráficos; o aviso de plt.show() em modo não interativo não impediu a conclusão.
+Conferi os hashes SHA-256 do CSV e do PKL antes e depois da auditoria, sem alterações. Validei a sintaxe Python com py_compile. A execução com MPLBACKEND=Agg gerou os gráficos; o aviso de plt.show() em modo não interativo não impediu a conclusão.
 
 Registro: [validacao_cruzada.log](resultados/validacao_cruzada.log).
 
@@ -371,7 +371,7 @@ Threshold 0.50       Threshold 0.35
 
 A redução dos falsos negativos foi de `(80 - 46) / 80 = 42,50%`.
 
-**Resposta à atividade:** ao reduzir o limite de 50% para 35%, o Recall aumentou de 61,90% para 78,10% e a Precision caiu de 71,04% para 66,67%. Na minha opinião, faz sentido testar essa mudança para retenção, pois conseguimos identificar mais 34 clientes que cancelaram, embora outros 29 clientes tenham sido sinalizados incorretamente. Isso cria oportunidades de retenção, mas não garante que os clientes sejam recuperados. É necessário considerar os custos das ações.
+**Resposta à atividade:** ao reduzir o limite de 50% para 35%, o Recall aumentou de 61,90% para 78,10% e a Precision caiu de 71,04% para 66,67%. Na minha opinião, faz sentido testar essa mudança para retenção, pois consegui identificar mais 34 clientes que cancelaram, embora outros 29 clientes tenham sido sinalizados incorretamente. Isso cria oportunidades de retenção, mas não garante que os clientes sejam recuperados. Considero necessário avaliar os custos das ações.
 
 ## 10. Problemas encontrados e soluções
 
@@ -428,13 +428,13 @@ Reducao dos falsos negativos: 42.50%
 Grafico comparativo salvo com sucesso!
 ```
 
-Os resultados originais foram reproduzidos no Windows e no Ubuntu. Os três arquivos PNG foram visualizados e conferidos. As imagens referenciadas neste README são os gráficos gerados localmente, não capturas de tela incorporadas ao arquivo.
+Reproduzi os resultados originais no Windows e no Ubuntu. Visualizei e conferi os três arquivos PNG. As imagens referenciadas neste relatório são os gráficos gerados localmente, não capturas de tela incorporadas ao arquivo.
 
 ## 12. Parecer técnico e recomendações
 
 O modelo Random Forest superou a referência da classe majoritária e apresentou ROC AUC de 0,8543. Entretanto, no limite original, identificou apenas 61,90% dos cancelamentos. O limite de 35% melhorou o Recall, o F1-score e a acurácia nesta avaliação, com redução da Precision e aumento dos falsos positivos.
 
-Entre os dois limites avaliados, 35% é o candidato mais interessante para a estratégia de retenção. Não recomendamos liberar o modelo automaticamente para produção apenas com esses resultados: o mesmo conjunto de teste foi utilizado para comparar os limites, de modo que a escolha deve ser confirmada em dados independentes.
+Entre os dois limites avaliados, 35% é o candidato mais interessante para a estratégia de retenção. Não recomendo liberar o modelo automaticamente para produção apenas com esses resultados: o mesmo conjunto de teste foi utilizado para comparar os limites, de modo que a escolha deve ser confirmada em dados independentes.
 
 A validação cruzada apresentou ROC AUC médio de 0,8299 e desvio padrão de 0,0166, sugerindo consistência nos dados avaliados. Não há indicação imediata de novo treinamento nesta auditoria.
 
@@ -505,7 +505,7 @@ O ambiente Ubuntu foi validado com Python 3.14.4.
 O VS Code estava utilizando o interpretador global
 /usr/bin/python3 em vez do ambiente virtual.
 
-A solução foi selecionar o interpretador .venv/bin/python
+Resolvi o problema ao selecionar o interpretador .venv/bin/python
 através da opção Python: Select Interpreter.
 
 Resultado: nenhum erro ou aviso detectado.
@@ -581,7 +581,7 @@ Validação cruzada: cinco rodadas, ROC AUC médio de **0,8299**, desvio padrão
 
 ## 18. Conclusão final
 
-Recomendamos manter o modelo Random Forest com o
+Recomendo manter o modelo Random Forest com o
 Threshold ajustado de 50% para 35%, sem realizar
 um novo treinamento neste momento.
 
@@ -591,7 +591,7 @@ O aumento do Recall favorece a identificação dos
 clientes com risco de cancelamento, apesar da
 redução da precisão.
 
-Antes da implantação em produção, recomendamos
+Antes da implantação em produção, recomendo
 validar o Threshold com dados independentes e
 avaliar os custos das ações de retenção.
 
