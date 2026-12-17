@@ -1,0 +1,18 @@
+CONCLUSÃO DA AUDITORIA DO MODELO DE CHURN
+
+Após analisar os resultados, recomendamos manter o modelo
+atual com o ajuste do Threshold de 50% para 35%, sem a
+necessidade de realizar um novo treinamento neste momento.
+
+Com essa alteração, o Recall aumentou de 61,90% para
+78,10%, permitindo identificar mais 34 clientes que
+cancelaram. Os falsos negativos diminuíram em 42,50%,
+enquanto a precisão passou de 71,04% para 66,67%.
+
+Consideramos esse ajuste vantajoso, pois o principal
+objetivo da empresa é identificar clientes com risco de
+cancelamento e realizar ações preventivas de retenção.
+
+Antes de colocar o modelo novamente em produção,
+recomendamos validar os resultados com novos dados
+e avaliar os custos das ações de retenção.
