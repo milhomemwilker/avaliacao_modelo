@@ -1,0 +1,81 @@
+
+============================================================
+RELATORIO DE CLASSIFICACAO
+============================================================
+                precision    recall  f1-score   support
+
+Permaneceu (0)     0.8082    0.8641    0.8352       390
+  Cancelou (1)     0.7104    0.6190    0.6616       210
+
+      accuracy                         0.7783       600
+     macro avg     0.7593    0.7416    0.7484       600
+  weighted avg     0.7739    0.7783    0.7744       600
+
+
+============================================================
+RESULTADOS DA AUDITORIA
+============================================================
+Total de clientes avaliados: 600
+Acuracia do modelo: 77.83%
+Recall da classe 1: 61.90%
+ROC AUC Score: 0.8543
+Acuracia de referencia: 65.00%
+
+============================================================
+VALIDACAO CRUZADA ESTRATIFICADA
+============================================================
+Executando cinco rodadas...
+Rodada 1: 0.8237
+Rodada 2: 0.8301
+Rodada 3: 0.8026
+Rodada 4: 0.8418
+Rodada 5: 0.8511
+Media ROC AUC: 0.8299
+Desvio padrao: 0.0166
+Menor ROC AUC: 0.8026
+Maior ROC AUC: 0.8511
+
+=== MATRIZ DE CONFUSAO ===
+[[337  53]
+ [ 80 130]]
+
+============================================================
+CLASSIFICATION REPORT - THRESHOLD 0.35
+============================================================
+                precision    recall  f1-score   support
+
+Permaneceu (0)     0.8701    0.7897    0.8280       390
+  Cancelou (1)     0.6667    0.7810    0.7193       210
+
+      accuracy                         0.7867       600
+     macro avg     0.7684    0.7853    0.7736       600
+  weighted avg     0.7989    0.7867    0.7899       600
+
+
+=== COMPARACAO ENTRE OS THRESHOLDS ===
+                    Threshold 0.50  Threshold 0.35  Diferenca
+Acuracia                    0.7783          0.7867     0.0083
+Precision classe 1          0.7104          0.6667    -0.0437
+Recall classe 1             0.6190          0.7810     0.1619
+F1-score classe 1           0.6616          0.7193     0.0577
+ROC AUC                     0.8543          0.8543     0.0000
+
+=== MATRIZ ORIGINAL - THRESHOLD 0.50 ===
+[[337  53]
+ [ 80 130]]
+
+=== NOVA MATRIZ - THRESHOLD 0.35 ===
+[[308  82]
+ [ 46 164]]
+
+=== IMPACTO NA RETENCAO DE CLIENTES ===
+Falsos negativos antes: 80
+Falsos negativos depois: 46
+Cancelamentos adicionais identificados: 34
+Falsos positivos adicionais: 29
+Reducao dos falsos negativos: 42.50%
+
+Grafico comparativo salvo com sucesso!
+Graficos salvos em: ./resultados
+./auditoria_churn.py:224: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  plt.show()

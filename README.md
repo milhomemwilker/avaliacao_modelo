@@ -41,11 +41,30 @@ Mesmo com acurácia de 77,83%, o modelo identificou apenas 61,90% dos cancelamen
 
 ## 4. Validação cruzada
 
-A atividade solicita validação cruzada estratificada com cinco divisões, utilizando StratifiedKFold e cross_val_score, com média e desvio padrão do ROC AUC.
+Realizamos a validação cruzada estratificada em cinco rodadas,
+utilizando `StratifiedKFold` e `cross_val_score`, com ROC AUC
+como métrica de avaliação.
 
-Essa técnica permite verificar se o desempenho é consistente em diferentes divisões dos dados.
+Utilizamos somente os 2.400 registros de treinamento,
+preservando os 600 registros destinados ao teste final.
+Em cada rodada, 1.920 registros foram utilizados para
+treinamento e 480 para validação.
 
-**Pendente de comprovação:** os resultados das cinco rodadas não constam na auditoria documentada. Ainda não é possível concluir se o desempenho foi estável.
+| Rodada | ROC AUC |
+|---|---:|
+| 1 | 0,8237 |
+| 2 | 0,8301 |
+| 3 | 0,8026 |
+| 4 | 0,8418 |
+| 5 | 0,8511 |
+| **Média** | **0,8299** |
+| **Desvio padrão** | **0,0166** |
+
+Os resultados foram próximos entre as rodadas, indicando
+boa estabilidade do modelo nos dados avaliados.
+
+A validação cruzada realizou treinamentos temporários,
+sem modificar o modelo original salvo no arquivo PKL.
 
 ## 5. Matriz de confusão
 
@@ -81,9 +100,17 @@ Com o limite de 35%, identificamos 34 cancelamentos adicionais e reduzimos os fa
 
 Aprendemos que um modelo não deve ser avaliado apenas pela quantidade de acertos, mas também pelos tipos de erros que comete.
 
-Minha recomendação é manter o Random Forest com o threshold ajustado para 35%, como candidato a novos testes, sem realizar um novo treinamento neste momento.
+A validação cruzada apresentou média ROC AUC de 0,8299
+e desvio padrão de 0,0166, indicando boa estabilidade
+nos dados avaliados.
 
-Antes de utilizá-lo em produção, é importante concluir a avaliação de estabilidade, validar o ajuste com dados independentes e avaliar os custos das ações de retenção.
+Minha recomendação é manter o Random Forest com o threshold
+ajustado para 35%, como candidato a novos testes, sem
+realizar um novo treinamento neste momento.
+
+Antes de utilizá-lo em produção, é importante validar
+o ajuste com dados independentes e avaliar os custos
+das ações de retenção.
 
 ## 8. Arquivos do projeto
 
@@ -95,6 +122,7 @@ Antes de utilizá-lo em produção, é importante concluir a avaliação de esta
 | churn_data.csv | Base de dados |
 | modelo_churn_v1.pkl | Modelo treinado |
 | requirements.txt | Dependências |
+| [validacao_cruzada.log](resultados/validacao_cruzada.log) | Registro da execução da auditoria |
 | [RELATORIO_TECNICO.md](RELATORIO_TECNICO.md) | Histórico e documentação técnica completa |
 
 ## 9. Como executar

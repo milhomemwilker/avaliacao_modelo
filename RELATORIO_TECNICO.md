@@ -2,7 +2,7 @@
 
 **Atividade de sala de aula | Curso de Inteligência Artificial Generativa**  
 **Autor:** Wilker Milhomem  
-**Status:** avaliação original e ajuste do threshold concluídos e validados no Ubuntu.
+**Status:** avaliação original, validação cruzada e ajuste do threshold concluídos e validados no Ubuntu.
 
 Em 600 casos de teste, reduzir o limite de decisão de 50% para 35% identificou **34 cancelamentos a mais** e gerou **29 alarmes falsos adicionais**. O recall passou de 61,90% para 78,10%.
 
@@ -27,9 +27,10 @@ flowchart TD
     E --> F[Auditoria: auditoria_churn.py]
     F --> G[Métricas, matrizes e curva ROC]
     F --> H[Comparação de thresholds: 50% e 35%]
+    F --> I[Validação cruzada estratificada: 5 rodadas]
 ```
 
-**Importante:** este repositório disponibiliza o **modelo previamente treinado e a auditoria**. O script de treinamento e a interface Streamlit foram trabalhados em outra etapa do projeto e **não estão incluídos aqui**. A auditoria não treina nem modifica o arquivo `.pkl`.
+**Importante:** este repositório disponibiliza o **modelo previamente treinado e a auditoria**. O script de treinamento e a interface Streamlit foram trabalhados em outra etapa do projeto e **não estão incluídos aqui**. A auditoria treina cópias temporárias do pipeline durante a validação cruzada, sem modificar o arquivo `.pkl`.
 
 ### Por que não basta medir a acurácia?
 
@@ -70,7 +71,9 @@ avaliacao_modelo/
 ├── resultados/
 │   ├── matriz_confusao.png
 │   ├── curva_roc.png
-│   └── comparacao_threshold.png
+│   ├── comparacao_threshold.png
+│   └── validacao_cruzada.log
+├── RELATORIO_TECNICO.md
 └── README.md
 ```
 
@@ -161,7 +164,7 @@ Pipeline([
 ])
 ```
 
-O script original `model-creator1.py` foi consultado para recuperar os parâmetros de treinamento. A auditoria apenas carrega o modelo; não executa `fit()` nem sobrescreve o PKL. Carregue arquivos PKL somente de fontes confiáveis, pois a desserialização pode executar código.
+O script original `model-creator1.py` foi consultado para recuperar os parâmetros de treinamento. A auditoria carrega o modelo original para avaliar o teste. Na validação cruzada, o Scikit-learn treina cópias temporárias do pipeline, sem sobrescrever o PKL. Carregue arquivos PKL somente de fontes confiáveis, pois a desserialização pode executar código.
 
 ## 5. Integridade e reprodução da divisão dos dados
 
@@ -217,6 +220,7 @@ A verificação anterior registrou 2.400 amostras no padronizador, médias e var
 | 7 | Gerar relatório de classificação original |
 | 8 | Calcular métricas e baseline |
 | 9 | Apresentar resultados |
+| 9.1 | Executar validação cruzada estratificada e calcular média e desvio padrão do ROC AUC |
 | 10 | Calcular matriz de confusão original |
 | 11 | Gerar e salvar gráfico da matriz |
 | 12 | Gerar e salvar curva ROC |
@@ -254,6 +258,48 @@ Acurácia: **77,83%**. Baseline da classe majoritária: **65%**. ROC AUC: **0,85
 - ROC AUC: capacidade de ordenar casos positivos acima dos negativos, considerando diferentes limites; não é acurácia nem medida de calibração.
 
 **Resposta à atividade:** o Recall da classe 1 foi de 61,90%. Olhar apenas a acurácia pode enganar porque 65% dos clientes permaneceram. Um modelo que previsse sempre permanência já teria 65% de acertos, mas não identificaria nenhum cancelamento. O modelo avaliado deixou de identificar 80 dos 210 cancelamentos, o que é relevante para o negócio.
+
+### 7.1. Validação cruzada estratificada
+
+Executada em 17/12/2026 para avaliar a consistência do pipeline em diferentes divisões dos dados de treinamento.
+
+#### Configuração
+
+- Cinco divisões estratificadas, com embaralhamento e random_state=42.
+- 2.400 registros de treinamento: 1.920 para ajuste e 480 para validação em cada rodada.
+- Os 600 registros de teste não participaram da validação cruzada.
+
+```python
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+resultados_cv = cross_val_score(
+    modelo, X_train, y_train, cv=cv,
+    scoring="roc_auc", n_jobs=1, error_score="raise"
+)
+```
+
+O StratifiedKFold preserva aproximadamente as proporções das classes. O cross_val_score treina cópias do pipeline, ajustando StandardScaler e Random Forest apenas com os dados de treinamento de cada divisão.
+
+#### Resultados
+
+| Rodada | ROC AUC |
+|---|---:|
+| 1 | 0,8237 |
+| 2 | 0,8301 |
+| 3 | 0,8026 |
+| 4 | 0,8418 |
+| 5 | 0,8511 |
+| **Média** | **0,8299** |
+| **Desvio padrão** | **0,0166** |
+| Mínimo | 0,8026 |
+| Máximo | 0,8511 |
+
+A baixa dispersão sugere consistência nos dados avaliados. O ROC AUC no teste foi 0,8543, diferença de 0,0244 em relação à média. Essa diferença isolada não comprova nem descarta overfitting. A validação cruzada não garante desempenho em produção nem valida especificamente o threshold de 35%.
+
+#### Integridade e execução
+
+Os hashes SHA-256 do CSV e do PKL foram conferidos antes e depois da auditoria, sem alterações. A sintaxe Python foi validada com py_compile. A execução com MPLBACKEND=Agg gerou os gráficos; o aviso de plt.show() em modo não interativo não impediu a conclusão.
+
+Registro: [validacao_cruzada.log](resultados/validacao_cruzada.log).
 
 ## 8. Matriz de confusão e curva ROC
 
@@ -390,6 +436,8 @@ O modelo Random Forest superou a referência da classe majoritária e apresentou
 
 Entre os dois limites avaliados, 35% é o candidato mais interessante para a estratégia de retenção. Não recomendamos liberar o modelo automaticamente para produção apenas com esses resultados: o mesmo conjunto de teste foi utilizado para comparar os limites, de modo que a escolha deve ser confirmada em dados independentes.
 
+A validação cruzada apresentou ROC AUC médio de 0,8299 e desvio padrão de 0,0166, sugerindo consistência nos dados avaliados. Não há indicação imediata de novo treinamento nesta auditoria.
+
 Próximos passos recomendados (ainda não executados):
 
 - Selecionar o threshold em uma base de validação e confirmar o resultado em teste independente, preferencialmente posterior no tempo.
@@ -412,12 +460,19 @@ Próximos passos recomendados (ainda não executados):
 - [Seaborn — heatmap](https://seaborn.pydata.org/generated/seaborn.heatmap.html)
 - [Python — venv](https://docs.python.org/3.12/library/venv.html)
 
+- [Scikit-learn — StratifiedKFold](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedKFold.html)
+- [Scikit-learn — cross_val_score](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.cross_val_score.html)
+- [Scikit-learn — validação cruzada](https://scikit-learn.org/stable/modules/cross_validation.html)
+
 ## 14. Status da atividade
 
 - [x] Preparação e validação do ambiente
 - [x] Inspeção do modelo e integridade do CSV
 - [x] Reprodução da divisão original
 - [x] Relatório de classificação, Recall e ROC AUC
+- [x] Validação cruzada estratificada em cinco rodadas
+- [x] Média e desvio padrão do ROC AUC calculados
+- [x] Integridade do CSV e PKL verificada após execução
 - [x] Matriz de confusão e curva ROC
 - [x] Ajuste do threshold e comparação dos resultados
 - [x] Correção e comentários no código
@@ -498,6 +553,8 @@ Utilizar preferencialmente Python 3.14.4.
 - resultados/matriz_confusao.png
 - resultados/curva_roc.png
 - resultados/comparacao_threshold.png
+- resultados/validacao_cruzada.log
+- RELATORIO_TECNICO.md
 
 ### Matriz de auditoria
 
@@ -520,11 +577,15 @@ Utilizar preferencialmente Python 3.14.4.
 O ajuste identificou mais 34 clientes que cancelaram,
 reduzindo os falsos negativos em 42,50%.
 
+Validação cruzada: cinco rodadas, ROC AUC médio de **0,8299**, desvio padrão de **0,0166**, mínimo de 0,8026 e máximo de 0,8511.
+
 ## 18. Conclusão final
 
 Recomendamos manter o modelo Random Forest com o
 Threshold ajustado de 50% para 35%, sem realizar
 um novo treinamento neste momento.
+
+A validação cruzada sugere boa estabilidade nos dados avaliados, com ROC AUC médio de 0,8299 e desvio padrão de 0,0166.
 
 O aumento do Recall favorece a identificação dos
 clientes com risco de cancelamento, apesar da
@@ -539,6 +600,10 @@ avaliar os custos das ações de retenção.
 - [x] Código Python funcionando e comentado.
 - [x] Auditoria do modelo concluída.
 - [x] Métricas de desempenho avaliadas.
+- [x] Validação cruzada estratificada executada.
+- [x] Resultados das cinco rodadas registrados.
+- [x] Média e desvio padrão calculados.
+- [x] Integridade do CSV e PKL preservada.
 - [x] Matriz de confusão gerada.
 - [x] Curva ROC gerada.
 - [x] Threshold ajustado e avaliado.
@@ -550,7 +615,8 @@ avaliar os custos das ações de retenção.
 - [x] Interpretador do VS Code corrigido.
 - [x] Sintaxe Python validada.
 - [x] Documentação técnica atualizada.
-- [x] Compactação dos arquivos para entrega.
+- [x] Compactação dos arquivos para entrega (versão anterior).
+- [ ] Atualizar o pacote de entrega com a validação cruzada.
 - [ ] Validação independente para uso em produção.
 
 ---

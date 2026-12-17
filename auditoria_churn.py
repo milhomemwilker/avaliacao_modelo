@@ -1,6 +1,6 @@
 # ==========================================================
 # AUDITORIA DE MODELO DE MACHINE LEARNING - CHURN
-# Objetivo: avaliar o Random Forest sem treinar novamente.
+# Objetivo: avaliar o Random Forest sem alterar o modelo salvo.
 # ==========================================================
 
 # ETAPA 1 - Importar bibliotecas
@@ -9,7 +9,9 @@ import pandas as pd
 import joblib
 import matplotlib.pyplot as plt
 import seaborn as sns
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import (
+    train_test_split, StratifiedKFold, cross_val_score
+)
 from sklearn.metrics import (
     classification_report, accuracy_score, recall_score,
     precision_score, f1_score, roc_auc_score,
@@ -69,6 +71,54 @@ print(f'Acuracia do modelo: {acuracia:.2%}')
 print(f'Recall da classe 1: {recall:.2%}')
 print(f'ROC AUC Score: {roc_auc:.4f}')
 print(f'Acuracia de referencia: {acuracia_baseline:.2%}')
+
+
+# ETAPA 9.1 - Validação cruzada estratificada
+
+# Utilizo StratifiedKFold para dividir os dados de treinamento
+# em cinco partes, mantendo a proporção das classes 0 e 1.
+cv = StratifiedKFold(
+    n_splits=5,
+    shuffle=True,
+    random_state=42
+)
+
+# Utilizo cross_val_score para avaliar o modelo em cinco rodadas.
+# Em cada rodada, uma cópia do modelo é treinada e avaliada.
+# Utilizo ROC AUC para medir a capacidade de classificação.
+# Os dados de teste final não participam desta etapa.
+# O modelo original salvo no arquivo PKL não é modificado.
+
+print('\n' + '=' * 60)
+print('VALIDACAO CRUZADA ESTRATIFICADA')
+print('=' * 60)
+print('Executando cinco rodadas...', flush=True)
+
+resultados_cv = cross_val_score(
+    modelo,
+    X_train,
+    y_train,
+    cv=cv,
+    scoring='roc_auc',
+    n_jobs=1,
+    error_score='raise'
+)
+
+# Utilizo enumerate para numerar e apresentar cada rodada.
+for rodada, resultado in enumerate(resultados_cv, start=1):
+    print(f'Rodada {rodada}: {resultado:.4f}')
+
+# Utilizo mean para calcular o desempenho médio.
+media_cv = resultados_cv.mean()
+
+# Utilizo std para medir a variação entre as rodadas.
+desvio_cv = resultados_cv.std()
+
+print(f'Media ROC AUC: {media_cv:.4f}')
+print(f'Desvio padrao: {desvio_cv:.4f}')
+print(f'Menor ROC AUC: {resultados_cv.min():.4f}')
+print(f'Maior ROC AUC: {resultados_cv.max():.4f}')
+
 
 # ETAPA 10 - Preparar a matriz de confusão original
 # Linhas: classes reais. Colunas: classes previstas.
