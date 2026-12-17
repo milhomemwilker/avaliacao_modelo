@@ -1,6 +1,6 @@
 CONCLUSÃO DA AUDITORIA DO MODELO DE CHURN
 
-Após analisar os resultados, recomendamos manter o modelo
+Após analisar os resultados, recomendo manter o modelo
 atual com o ajuste do threshold de 50% para 35%, sem a
 necessidade de um novo treinamento neste momento.
 
@@ -8,15 +8,15 @@ A validação cruzada em cinco rodadas apresentou uma
 média ROC AUC de 0,8299 e um desvio padrão de 0,0166,
 indicando boa estabilidade do modelo nos dados avaliados.
 
-Com o ajuste do threshold, o recall aumentou de 61,90%
-para 78,10%, permitindo identificar mais 34 clientes que
-cancelaram. Os falsos negativos diminuíram em 42,50%,
+Com o ajuste do threshold, observei que o recall aumentou
+de 61,90% para 78,10%, permitindo identificar mais 34
+clientes que cancelaram. Os falsos negativos diminuíram em 42,50%,
 enquanto a precisão passou de 71,04% para 66,67%.
 
-Consideramos esse ajuste vantajoso, pois o principal
+Considero esse ajuste vantajoso, pois o principal
 objetivo da empresa é identificar clientes com risco de
 cancelamento e realizar ações preventivas de retenção.
 
 Antes de colocar o modelo novamente em produção,
-recomendamos validar os resultados com novos dados
+recomendo validar os resultados com novos dados
 e avaliar os custos das ações de retenção.
